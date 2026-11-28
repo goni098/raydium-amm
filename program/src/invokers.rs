@@ -18,7 +18,7 @@ impl Invokers {
         ata_program_account: AccountInfo<'a>,
         system_program_account: AccountInfo<'a>,
     ) -> Result<(), ProgramError> {
-        let ix = spl_associated_token_account::instruction::create_associated_token_account(
+        let ix = spl_associated_token_account_interface::instruction::create_associated_token_account(
             funding_account.key,
             wallet_account.key,
             token_mint_account.key,

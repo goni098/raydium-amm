@@ -14,7 +14,6 @@ no-entrypoint = []
 program = []
 default = ["program"]
 client = []
-solana-instruction-v4 = ["dep:solana-instruction"]
 devnet = []
 testnet = []
 
@@ -23,7 +22,6 @@ name = "raydium_amm"
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-solana-instruction = { version = "4", optional = true }
 solana-program = "=3.0.0"
 solana-system-interface = { version = "3", features = ["bincode"] }
 spl-token = { version = "9.0.0", features = ["no-entrypoint"] }

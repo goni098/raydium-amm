@@ -934,40 +934,6 @@ pub fn swap_base_in_v2(
     amount_in: u64,
     minimum_amount_out: u64,
 ) -> Result<Instruction, ProgramError> {
-    let (accounts, data) = swap_base_in_v2_parts(
-        amm_pool,
-        amm_authority,
-        amm_coin_vault,
-        amm_pc_vault,
-        user_token_source,
-        user_token_destination,
-        user_source_owner,
-        amount_in,
-        minimum_amount_out,
-        AccountMeta::new,
-        AccountMeta::new_readonly,
-    )?;
-
-    Ok(Instruction {
-        program_id: *amm_program,
-        accounts,
-        data,
-    })
-}
-
-fn swap_base_in_v2_parts<M>(
-    amm_pool: &Pubkey,
-    amm_authority: &Pubkey,
-    amm_coin_vault: &Pubkey,
-    amm_pc_vault: &Pubkey,
-    user_token_source: &Pubkey,
-    user_token_destination: &Pubkey,
-    user_source_owner: &Pubkey,
-    amount_in: u64,
-    minimum_amount_out: u64,
-    writable: impl Fn(Pubkey, bool) -> M,
-    readonly: impl Fn(Pubkey, bool) -> M,
-) -> Result<(Vec<M>, Vec<u8>), ProgramError> {
     let data = AmmInstruction::SwapBaseInV2(SwapInstructionBaseIn {
         amount_in,
         minimum_amount_out,
@@ -976,60 +942,23 @@ fn swap_base_in_v2_parts<M>(
 
     let accounts = vec![
         // spl token
-        readonly(spl_token::id(), false),
+        AccountMeta::new_readonly(spl_token::id(), false),
         // amm
-        writable(*amm_pool, false),
-        readonly(*amm_authority, false),
-        writable(*amm_coin_vault, false),
-        writable(*amm_pc_vault, false),
+        AccountMeta::new(*amm_pool, false),
+        AccountMeta::new_readonly(*amm_authority, false),
+        AccountMeta::new(*amm_coin_vault, false),
+        AccountMeta::new(*amm_pc_vault, false),
         // user
-        writable(*user_token_source, false),
-        writable(*user_token_destination, false),
-        readonly(*user_source_owner, true),
+        AccountMeta::new(*user_token_source, false),
+        AccountMeta::new(*user_token_destination, false),
+        AccountMeta::new_readonly(*user_source_owner, true),
     ];
 
-    Ok((accounts, data))
-}
-
-/// Instruction builders for clients using `solana-instruction` v4.
-#[cfg(feature = "solana-instruction-v4")]
-pub mod v4 {
-    use super::{swap_base_in_v2_parts, ProgramError, Pubkey};
-    use solana_instruction::{AccountMeta, Instruction};
-
-    /// Creates a 'swap base in v2' instruction.
-    pub fn swap_base_in_v2(
-        amm_program: &Pubkey,
-        amm_pool: &Pubkey,
-        amm_authority: &Pubkey,
-        amm_coin_vault: &Pubkey,
-        amm_pc_vault: &Pubkey,
-        user_token_source: &Pubkey,
-        user_token_destination: &Pubkey,
-        user_source_owner: &Pubkey,
-        amount_in: u64,
-        minimum_amount_out: u64,
-    ) -> Result<Instruction, ProgramError> {
-        let (accounts, data) = swap_base_in_v2_parts(
-            amm_pool,
-            amm_authority,
-            amm_coin_vault,
-            amm_pc_vault,
-            user_token_source,
-            user_token_destination,
-            user_source_owner,
-            amount_in,
-            minimum_amount_out,
-            AccountMeta::new,
-            AccountMeta::new_readonly,
-        )?;
-
-        Ok(Instruction {
-            program_id: *amm_program,
-            accounts,
-            data,
-        })
-    }
+    Ok(Instruction {
+        program_id: *amm_program,
+        accounts,
+        data,
+    })
 }
 
 /// Creates a 'swap base out' instruction.
